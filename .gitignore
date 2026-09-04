@@ -1,0 +1,10 @@
+# Export přihlášené stránky obsahuje osobní a relační údaje.
+ZadankaOPracovniVolno.html
+
+# Sestavený instalační archiv se vytváří ze zdrojové složky.
+zcu-dovolena-chrome.zip
+
+# Systémové soubory editorů a OS.
+.DS_Store
+Thumbs.db
+*.swp
