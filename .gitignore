@@ -3,8 +3,11 @@ ZadankaOPracovniVolno.html
 
 # Sestavený instalační archiv se vytváří ze zdrojové složky.
 zcu-dovolena-chrome.zip
+/zcu-helper-chrome-*.zip
 
 # Systémové soubory editorů a OS.
+/.idea/
 .DS_Store
 Thumbs.db
 *.swp
+node_modules/

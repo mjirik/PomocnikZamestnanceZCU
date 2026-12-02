@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="560" viewBox="0 0 1400 560" role="img" aria-labelledby="title" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">Přenos dovolené z Personálního portálu ZČU do Evidence pracovní doby</title>
+  <defs>
+    <linearGradient id="background" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#081E52"/>
+      <stop offset="1" stop-color="#0B43B5"/>
+    </linearGradient>
+    <symbol id="brand" viewBox="0 0 256 256">
+      <rect width="256" height="256" rx="48" fill="#0B43B5"/>
+      <rect x="3" y="3" width="250" height="250" rx="45" fill="none" stroke="#709CFA" stroke-width="6"/>
+      <g font-family="Arial, Helvetica, sans-serif" font-weight="700" text-anchor="middle">
+        <text x="128" y="70" fill="#fff" font-size="46">Pomocník</text>
+        <text x="128" y="113" fill="#fff" font-size="34">zaměstnance</text>
+        <text x="128" y="207" fill="#FFCF21" font-size="82">ZČU</text>
+      </g>
+    </symbol>
+    <symbol id="transfer" viewBox="0 0 280 124">
+      <rect x="1" y="7" width="100" height="112" rx="20" fill="#041638" opacity=".34"/>
+      <rect x="179" y="7" width="100" height="112" rx="20" fill="#041638" opacity=".34"/>
+      <rect x="1" y="1" width="100" height="112" rx="20" fill="#F2F7FF"/>
+      <rect x="179" y="1" width="100" height="112" rx="20" fill="#F2F7FF"/>
+      <g fill="none" stroke="#0B43B5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="24" y="32" width="54" height="52" rx="7"/>
+        <path d="M37 26v14m28-14v14M24 49h54"/>
+        <path d="M219 26h21l16 16v42a5 5 0 0 1-5 5h-42a5 5 0 0 1-5-5V31a5 5 0 0 1 5-5h10Zm21 0v16h16M215 53h29m-29 12h29m-29 12h29m-10-24v24"/>
+      </g>
+      <rect x="41" y="57" width="21" height="19" rx="5" fill="#FFCF21"/>
+      <path d="m46 66 4 4 7-8" fill="none" stroke="#081E52" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M119 57h42m-14-14 14 14-14 14" fill="none" stroke="#FFCF21" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+  <path fill="url(#background)" d="M0 0h1400v560H0z"/>
+  <circle cx="1400" cy="526.4" r="464.79999999999995" fill="#5394FF" opacity=".12"/>
+  <circle cx="1400" cy="526.4" r="336" fill="#5394FF" opacity=".12"/>
+  <g transform="translate(105 112)">
+    <use href="#brand" width="88" height="88"/>
+    <text x="0" y="190" fill="#fff" font-size="68" font-weight="700" letter-spacing="-2">Přenos dovolené</text>
+    <text x="2" y="245" fill="#DFEAFF" font-size="25">Z Personálního portálu ZČU</text>
+    <text x="2" y="282" fill="#DFEAFF" font-size="25">do Evidence pracovní doby</text>
+  </g>
+  <use href="#transfer" x="715" y="150" width="580" height="257"/>
+</svg>

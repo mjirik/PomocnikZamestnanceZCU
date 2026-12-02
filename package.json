@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "scripts": {
+    "icons": "node scripts/generate-icons.cjs"
+  },
+  "devDependencies": {
+    "sharp": "0.35.4"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "Pomocník zaměstnance ZČU – přenos dovolené",
+  "version": "1.2.9",
+  "description": "Přenáší schválenou dovolenou z Personálního portálu ZČU do formuláře Evidence pracovní doby.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://cp.zcu.cz/PersonalniPortal/ZadankaOPracovniVolno*",
+    "https://home.zcu.cz/~fialar/evidence/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://cp.zcu.cz/PersonalniPortal/ZadankaOPracovniVolno*",
+        "https://home.zcu.cz/~fialar/evidence/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://shib.zcu.cz/idp/profile/SAML2/Redirect/SSO*"],
+      "js": ["sign-in.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["icons/icon-32.png"],
+      "matches": [
+        "https://cp.zcu.cz/*",
+        "https://home.zcu.cz/*"
+      ]
+    }
+  ]
+}

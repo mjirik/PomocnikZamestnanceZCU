@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ZČU – přenos dovolené do evidence práce
 // @namespace    https://zcu.cz/
-// @version      1.0.0
+// @version      1.0.1
 // @description  Přenese schválenou dovolenou z Personálního portálu do Evidence pracovní doby.
 // @match        https://cp.zcu.cz/PersonalniPortal/ZadankaOPracovniVolno*
 // @match        https://home.zcu.cz/~fialar/evidence/*
@@ -19,8 +19,123 @@
   const EVIDENCE_HOST = 'home.zcu.cz';
   const VACATION_PORTAL_URL = 'https://cp.zcu.cz/PersonalniPortal/ZadankaOPracovniVolno';
   const WORK_EVIDENCE_URL = 'https://home.zcu.cz/~fialar/evidence/';
+  // Čísla středisek ze sešitu „Střediska ZČU k 16.9.2026.xlsx“;
+  // hodnoty jsou z nabídky Pracoviště v Evidenci pracovní doby.
   const WORKPLACE_BY_EMPLOYMENT_CODE = {
+    '21130': 'KTO',
+    '21140': 'KKS',
+    '21150': 'KKE',
+    '21170': 'KMM',
+    '21180': 'KPV',
+    '21200': 'RTI',
+    '21800': 'DFST',
+    '22130': 'KET',
+    '22150': 'KEE',
+    '22160': 'KEV',
+    '22180': 'KEP',
+    '22190': 'RICE',
+    '22200': 'KEI',
+    '22800': 'DFEL',
+    '32110': 'KTP',
+    '32120': 'KPD',
+    '32130': 'KPO',
+    '32140': 'KTR',
+    '32150': 'KOP',
+    '32160': 'KPP',
+    '32170': 'KUP',
+    '32190': 'KSP',
+    '32300': 'KSR',
+    '32410': 'KFP',
+    '32420': 'KMP',
+    '33110': 'KAR',
+    '33130': 'KSA',
+    '33150': 'KFI',
+    '33160': 'KAP',
+    '33170': 'KBS',
+    '33200': 'KSS',
+    '33210': 'KHV',
+    '33800': 'DFF',
+    '41100': 'KAU',
+    '41200': 'KDU',
+    '41300': 'KGI',
+    '41400': 'KVU',
+    '41500': 'KTD',
+    '41800': 'DDU',
+    '42220': 'KPS',
+    '42230': 'KHK',
+    '42240': 'KVK',
+    '42250': 'KTV',
+    '42270': 'KVD',
+    '42310': 'KČJ',
+    '42320': 'KAN',
+    '42330': 'KNJ',
+    '42340': 'KRF',
+    '42350': 'KHI',
+    '42360': 'KPG',
+    '42420': 'KMT',
+    '42430': 'KCH',
+    '42460': 'CBG',
+    '51110': 'KEM',
+    '51120': 'KFU',
+    '51130': 'KMO',
+    '51160': 'KPM',
+    '51170': 'KGE',
+    '51800': 'DFEK',
+    '51830': 'SPA',
+    '52110': 'KFY',
+    '52120': 'KME',
+    '52130': 'KMA',
+    '52140': 'KKY',
+    '52150': 'KIV',
+    '52160': 'KGM',
+    '52200': 'NTIS',
+    '52210': 'NTIS',
+    '52220': 'NTIS',
+    '52230': 'NTIS',
     '52240': 'NTIS',
+    '52250': 'NTIS',
+    '52260': 'NTIS',
+    '52800': 'DAV',
+    '53110': 'KAZ',
+    '53130': 'KFE',
+    '53140': 'KOS',
+    '53800': 'DFZ',
+    '61800': 'SVC',
+    '61910': 'IEP',
+    '61920': 'CPB',
+    '61930': 'IRT',
+    '61940': 'MST',
+    '61950': 'HBM',
+    '61960': 'RAM',
+    '63100': 'UJP-S',
+    '63200': 'OAJ',
+    '63300': 'ONJ',
+    '63400': 'ORJ',
+    '63500': 'OSJ',
+    '65000': 'UTS',
+    '90110': 'KR',
+    '90120': 'OPR',
+    '90130': 'IA',
+    '90140': 'IO',
+    '90320': 'STUD',
+    '90340': 'OCV',
+    '90380': 'U3V',
+    '90420': 'VVT',
+    '90520': 'STR',
+    '90740': 'EO',
+    '91300': 'PC-S',
+    '91400': 'PC-OAP',
+    '91600': 'PC-ORP',
+    '94100': 'UK-S',
+    '94200': 'UK-AZ',
+    '94300': 'UK-PED',
+    '94400': 'UK-PRA',
+    '94500': 'UK-BOR',
+    '94600': 'UK-EKO',
+    '94800': 'UK-VYD',
+    '98100': 'OUP',
+    '98200': 'CIV-S',
+    '98600': 'OIS',
   };
 
   async function storageGet(key, fallbackValue) {
@@ -412,10 +527,14 @@
       nameInput.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
-    if (workplaceSelect && workplace &&
-        Array.from(workplaceSelect.options).some((option) => option.value === workplace)) {
+    const workplaceOption = workplaceSelect && Array.from(workplaceSelect.options)
+      .find((option) => option.value === workplace);
+    if (workplaceOption) {
       workplaceSelect.value = workplace;
       workplaceSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    } else if (workplaceSelect && !workplace && workplaceSelect.selectedIndex === 0) {
+      // Evidence jinak předvolí CIV-S i pro člověka, jehož pracoviště neznáme.
+      workplaceSelect.selectedIndex = -1;
     }
 
     let workloadFilled = false;
@@ -445,8 +564,8 @@
 
     return {
       nameFilled: Boolean(nameInput?.value),
-      workplaceFilled: Boolean(workplace),
-      workplaceFromPortal: Boolean(profile.workplace),
+      workplaceFilled: Boolean(workplaceOption),
+      workplaceFromPortal: Boolean(workplaceOption && profile.workplace === workplace),
       workloadFilled,
       dailyHours: profile.dailyHours || null,
       fte: profile.fte || null,
@@ -476,13 +595,16 @@
     addText(panel, `Načteno ${records.length} záznamů.${profileMessage}${workplaceMessage}${workloadMessage}`);
     const monthSelect = document.querySelector('select[name="mesic"]');
     for (const [key, label] of months) {
-      addButton(panel, label, () => {
+      const [year, month] = key.split('-').map(Number);
+      const button = addButton(panel, label, () => {
         if (!monthSelect) return;
-        const [year, month] = key.split('-');
-        monthSelect.value = `${Number(month)}_${year}`;
+        monthSelect.value = `${month}_${year}`;
         monthSelect.dispatchEvent(new Event('change', { bubbles: true }));
         monthSelect.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }, true);
+      const description = describeVacationDays(records, year, month);
+      button.title = description;
+      button.setAttribute('aria-description', description);
     }
     addVacationPortalHelp(panel);
   }
@@ -498,6 +620,42 @@
       return (isFirst && record.halfFirst) || (isLast && record.halfLast) ? 'puldov' : 'dovolena';
     }
     return null;
+  }
+
+  function easterSunday(year) {
+    // Oudinův výpočet pro gregoriánský kalendář (US Naval Observatory).
+    const century = Math.trunc(year / 100);
+    const goldenNumber = year % 19;
+    const lunarCorrection = Math.trunc((century - 17) / 25);
+    const epact = (century - Math.trunc(century / 4) -
+      Math.trunc((century - lunarCorrection) / 3) + 19 * goldenNumber + 15) % 30;
+    const correctedEpact = epact - Math.trunc(epact / 28) *
+      (1 - Math.trunc(epact / 28) * Math.trunc(29 / (epact + 1)) * Math.trunc((21 - goldenNumber) / 11));
+    const weekday = (year + Math.trunc(year / 4) + correctedEpact + 2 - century + Math.trunc(century / 4)) % 7;
+    const offset = correctedEpact - weekday;
+    return new Date(year, 2, 28 + offset);
+  }
+
+  function describeVacationDays(records, year, month) {
+    const holidays = new Set([
+      '1-1', '5-1', '5-8', '7-5', '7-6', '9-28', '10-28', '11-17', '12-24', '12-25', '12-26',
+    ]);
+    const easter = easterSunday(year);
+    const goodFriday = new Date(year, easter.getMonth(), easter.getDate() - 2);
+    const easterMonday = new Date(year, easter.getMonth(), easter.getDate() + 1);
+    for (const date of [goodFriday, easterMonday]) {
+      holidays.add(`${date.getMonth() + 1}-${date.getDate()}`);
+    }
+
+    let total = 0;
+    for (const date = new Date(year, month - 1, 1); date.getMonth() === month - 1; date.setDate(date.getDate() + 1)) {
+      if (date.getDay() === 0 || date.getDay() === 6 || holidays.has(`${month}-${date.getDate()}`)) continue;
+      const vacation = vacationForDay(records, date);
+      if (vacation) total += vacation === 'puldov' ? 0.5 : 1;
+    }
+
+    const unit = !Number.isInteger(total) ? 'dne' : total === 1 ? 'den' : total >= 2 && total <= 4 ? 'dny' : 'dnů';
+    return `Načtená dovolená: ${total.toLocaleString('cs-CZ')} ${unit}.`;
   }
 
   function applyVacation(records) {
